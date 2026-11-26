@@ -10,7 +10,6 @@ sphinx_rtd_theme
 cht_bathymetry
 cht_cyclones
 cht_hurrywave
-cht_sfincs
 cht_utils
 cht_meteo
 sphinx_autoapi
