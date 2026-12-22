@@ -197,14 +197,28 @@ class MainLoop:
 
         # Check if there are any tide_only models that need to be added
         tide_only_models = []
+        tide_only_models_by_parent = {}
+        tide_only_pairs = []
         for model in cosmos.scenario.model:
             if model.flow and not model.wave:
                 # This is a flow only model
                 if model.include_tide_only:
                     # This model should include tide only forcing
                     cosmos.log(f"Adding tide only forcing to model {model.name}")
-                    # Create new model that is a copy of this one, but only for tide
-                    tide_only_model = copy.deepcopy(model)
+                    # These forcing objects are replaced or cleared below, so do
+                    # not duplicate their potentially large data during deepcopy.
+                    memo = {
+                        id(value): value
+                        for value in (
+                            model.meteo_dataset,
+                            model.meteo_spiderweb,
+                            model.meteo_track,
+                        )
+                        if value is not None
+                    }
+                    tide_only_model = copy.deepcopy(model, memo)
+                    # Rebuild the HydroMT domain so its components bind to this clone.
+                    tide_only_model.read_model_specific()
                     tide_only_model.name = model.name + "_tide_only"
                     tide_only_model.deterministic_name = tide_only_model.name
                     tide_only_model.long_name = model.long_name + " (tide only)"
@@ -223,9 +237,21 @@ class MainLoop:
                     tide_only_model.make_precipitation_map = False
                     # Add to scenario models
                     tide_only_models.append(tide_only_model)
+                    tide_only_models_by_parent[model.name] = tide_only_model
+                    tide_only_pairs.append((model, tide_only_model))
                     # Link to original model
                     model.tide_only_model = tide_only_model
                     model.make_storm_surge_map = True
+
+        for model, tide_only_model in tide_only_pairs:
+            # Only for the special case where the parent model also has a tide-only
+            # twin: keep the nested tree consistent in the tide-only branch.
+            # The actual nesting points are added through nested_flow_models.
+            nested_tide_only_model = tide_only_models_by_parent.get(
+                model.flow_nested_name
+            )
+            if nested_tide_only_model:
+                tide_only_model.flow_nested_name = nested_tide_only_model.name
 
         cosmos.scenario.model.extend(tide_only_models)
 
@@ -237,6 +263,10 @@ class MainLoop:
             model.status = "waiting"
             if model.priority == 0:
                 model.run_simulation = False
+
+        for model, tide_only_model in tide_only_pairs:
+            tide_only_model.flow_nested = model.flow_nested
+            tide_only_model.nested_flow_models = list(model.nested_flow_models)
 
         # Check if model data needs to be uploaded to webviewer (only upload for high-res nested models)
         # Can this be moved to the model class?
@@ -547,6 +577,28 @@ def get_start_and_stop_times() -> None:
             else:
                 # Done looping through the tree
                 nested = False
+
+    # The normal tree walk skips tide-only clones; check their own restart files.
+    for tide_only_model in cosmos.scenario.model:
+        if tide_only_model.role != "tide_only":
+            continue
+
+        parent_model = next(
+            (
+                model
+                for model in cosmos.scenario.model
+                if model.tide_only_model is tide_only_model
+            ),
+            None,
+        )
+        if parent_model is None:
+            continue
+
+        tide_only_model.flow_start_time = parent_model.flow_start_time
+        restart_time, restart_file = check_for_flow_restart_files(tide_only_model)
+        if restart_time:
+            tide_only_model.flow_start_time = restart_time
+        tide_only_model.flow_restart_file = restart_file
 
     # For only wave model, also add flow start and stop time (used for meteo)
     for model in cosmos.scenario.model:

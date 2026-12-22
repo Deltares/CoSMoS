@@ -262,8 +262,10 @@ SFINCS
 `SFINCS <https://sfincs.readthedocs.io/en/latest/>`_ (Super-Fast INundation of
 CoastS) is a reduced-complexity flood model. Model input files, including
 ``sfincs.inp``, are located in the ``input`` folder. To generate flood, water
-level, or storm surge map tiles, the ``tiling`` folder must contain ``indices``
-and ``topobathy`` sub-folders.
+level, or storm surge map tiles, the ``tiling`` folder must contain an
+``indices`` sub-folder. Flood map tiles require a ``topobathy`` sub-folder;
+water level and storm surge map tiles can be generated without one, but then
+cannot apply the elevation-based mask.
 
 A SFINCS model with ``wave_nested`` set also computes waves (SnapWave), with
 wave boundary conditions from the parent wave model.

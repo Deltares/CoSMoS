@@ -398,6 +398,8 @@ class Model:
 
         if cosmos.config.run.make_water_level_maps and self.make_water_level_map:
             config["water_level_map"] = {}
+            topobathy_path = os.path.join(self.path, "tiling", "topobathy")
+            has_topobathy = os.path.isdir(topobathy_path)
             if self.ensemble:
                 name = "water_level_90"
             else:
@@ -406,7 +408,8 @@ class Model:
             if cosmos.config.run.run_mode == "cloud":
                 config["water_level_map"]["png_path"] = "/output"
                 config["water_level_map"]["index_path"] = "/tiles/indices"
-                config["water_level_map"]["topo_path"] = "/tiles/topobathy"
+                if has_topobathy:
+                    config["water_level_map"]["topo_path"] = "/tiles/topobathy"
                 config["water_level_map"]["zsmax_path"] = "/input"
             else:
                 config["water_level_map"]["png_path"] = os.path.join(
@@ -415,9 +418,8 @@ class Model:
                 config["water_level_map"]["index_path"] = os.path.join(
                     self.path, "tiling", "indices"
                 )
-                config["water_level_map"]["topo_path"] = os.path.join(
-                    self.path, "tiling", "topobathy"
-                )
+                if has_topobathy:
+                    config["water_level_map"]["topo_path"] = topobathy_path
                 config["water_level_map"]["zsmax_path"] = "."
             config["water_level_map"]["start_time"] = cosmos.cycle
             config["water_level_map"]["stop_time"] = cosmos.stop_time
@@ -432,6 +434,8 @@ class Model:
 
         if cosmos.config.run.make_storm_surge_maps and self.make_storm_surge_map:
             config["storm_surge_map"] = {}
+            topobathy_path = os.path.join(self.path, "tiling", "topobathy")
+            has_topobathy = os.path.isdir(topobathy_path)
             if self.ensemble:
                 name = "storm_surge_90"
             else:
@@ -440,7 +444,8 @@ class Model:
             if cosmos.config.run.run_mode == "cloud":
                 config["storm_surge_map"]["png_path"] = "/output"
                 config["storm_surge_map"]["index_path"] = "/tiles/indices"
-                config["storm_surge_map"]["topo_path"] = "/tiles/topobathy"
+                if has_topobathy:
+                    config["storm_surge_map"]["topo_path"] = "/tiles/topobathy"
                 config["storm_surge_map"]["zsmax_path"] = "/input"
             else:
                 config["storm_surge_map"]["png_path"] = os.path.join(
@@ -449,9 +454,8 @@ class Model:
                 config["storm_surge_map"]["index_path"] = os.path.join(
                     self.path, "tiling", "indices"
                 )
-                config["storm_surge_map"]["topo_path"] = os.path.join(
-                    self.path, "tiling", "topobathy"
-                )
+                if has_topobathy:
+                    config["storm_surge_map"]["topo_path"] = topobathy_path
                 config["storm_surge_map"]["zsmax_path"] = "."
             config["storm_surge_map"]["start_time"] = cosmos.cycle
             config["storm_surge_map"]["stop_time"] = cosmos.stop_time

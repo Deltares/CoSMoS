@@ -492,7 +492,7 @@ def map_tiles(config: dict) -> None:
 
         water_level_map_path = config["water_level_map"]["png_path"]
         index_path = config["water_level_map"]["index_path"]
-        topo_path = config["water_level_map"]["topo_path"]
+        topo_path = config["water_level_map"].get("topo_path")
         zsmax_path = config["water_level_map"]["zsmax_path"]
 
         # Get the difference between MSL and local vertical reference level to correct the water level
@@ -506,7 +506,9 @@ def map_tiles(config: dict) -> None:
             water_level_correction += 0.15
             zbmax = -1.0
 
-        if os.path.exists(index_path) and os.path.exists(topo_path):
+        if os.path.exists(index_path) and (
+            topo_path is None or os.path.exists(topo_path)
+        ):
             print("Making water level map tiles for model " + config["model"] + " ...")
 
             # start and stop time
@@ -618,7 +620,7 @@ def map_tiles(config: dict) -> None:
 
         storm_surge_map_path = config["storm_surge_map"]["png_path"]
         index_path = config["storm_surge_map"]["index_path"]
-        topo_path = config["storm_surge_map"]["topo_path"]
+        topo_path = config["storm_surge_map"].get("topo_path")
         zsmax_path = config["storm_surge_map"]["zsmax_path"]
 
         # Get the difference between MSL and local vertical reference level to correct the water level
@@ -632,7 +634,9 @@ def map_tiles(config: dict) -> None:
         #     # water_level_correction += 0.15
         #     zbmax = -1.0
 
-        if os.path.exists(index_path) and os.path.exists(topo_path):
+        if os.path.exists(index_path) and (
+            topo_path is None or os.path.exists(topo_path)
+        ):
             print("Making storm surge map tiles for model " + config["model"] + " ...")
 
             # start and stop time
