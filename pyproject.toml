@@ -1,7 +1,10 @@
 [build-system]
-requires = ["setuptools>=42"]
+requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "cosmos"
+version = "0.0.0"
 dependencies = [
     "geopandas",
     "numpy",
@@ -15,4 +18,9 @@ dependencies = [
     "xugrid",
     "toml",
     "boto3"
+]
+
+[project.optional-dependencies]
+dune-ai = [
+    "cht_dune_ai[run] @ git+https://github.com/Deltares-research/cht_dune_ai.git"
 ]

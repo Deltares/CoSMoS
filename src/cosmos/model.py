@@ -607,12 +607,12 @@ class Model:
                     fid.write("python run_job_2.py prepare_ensemble\n")
                     fid.write("python run_job_2.py simulate\n")
                     fid.write("python run_job_2.py merge_ensemble\n")
-                    if not self.type == "beware":
+                    if self.type not in ["beware", "dune_ai"]:
                         fid.write("python run_job_2.py map_tiles\n")
                     fid.write("python run_job_2.py clean_up\n")
                 else:
                     fid.write("python run_job_2.py simulate\n")
-                    if not self.type == "beware":
+                    if self.type not in ["beware", "dune_ai"]:
                         fid.write("python run_job_2.py map_tiles\n")
                 fid.write("move running.txt finished.txt\n")
                 # fid.write("exit\n")
@@ -628,12 +628,12 @@ class Model:
                     fid.write("python run_job_2.py prepare_ensemble\n")
                     fid.write("python run_job_2.py simulate\n")
                     fid.write("python run_job_2.py merge_ensemble\n")
-                    if not self.type == "beware":
+                    if self.type not in ["beware", "dune_ai"]:
                         fid.write("python run_job_2.py map_tiles\n")
                     fid.write("python run_job_2.py clean_up\n")
                 else:
                     fid.write("python run_job_2.py simulate\n")
-                    if not self.type == "beware":
+                    if self.type not in ["beware", "dune_ai"]:
                         fid.write("python run_job_2.py map_tiles\n")
                 fid.write("mv running.txt finished.txt\n")
                 fid.close()

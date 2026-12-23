@@ -28,6 +28,12 @@ function thresholdsRunup(value) {
   return CVI_COLORS[3];
 }
 
+function thresholdsDuneAIRegime(value) {
+  const colors = ['#aaffc3', '#80ffb3', '#ffffaa', '#ffaa80', '#ff8080'];
+  if (value < 1) return '#cccccc';
+  return colors[Math.min(Math.floor(value) - 1, colors.length - 1)];
+}
+
 // --- Tooltip / popup helpers ---
 
 function fmt(v, digits) {
@@ -161,6 +167,24 @@ const GEOJSON_SPECS = {
     isLineStyle: true,
     lineStyle:   { color: 'white', opacity: 0.5, weight: 1 },
     tooltipFields: function (p) { return [{ label: 'ID', value: p.id }]; },
+  },
+
+  dune_ai_regimes: {
+    filePattern: function (s, c) {
+      return cyclePath(s, c, 'dune_ai_regimes/dune_ai_regimes.geojson.js');
+    },
+    globalName: 'regimes',
+    colorField: 'erosionclass',
+    threshold: thresholdsDuneAIRegime,
+    radius: 4,
+    fillOpacity: 0.8,
+    tooltipFields: function (p) { return [
+      { label: 'Location nr', value: p.LocNr },
+      { label: 'Latitude', value: fmt(p.Lat, 3) + ' °N' },
+      { label: 'Longitude', value: fmt(p.Lon, 3) + ' °E' },
+      { label: 'Erosion class', value: p.erosionclass },
+      { label: 'Erosion volume', value: fmt(p.erosion_volume, 2) + ' m³/m' },
+    ]; },
   },
 };
 
