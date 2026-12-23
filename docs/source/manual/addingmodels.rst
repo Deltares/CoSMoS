@@ -22,7 +22,8 @@ Models are organized by region and model type::
   ``model.toml`` file. Model names are not case-sensitive and must be unique
   across the whole database.
 - The **model type** is taken from the ``<type>`` folder and must be one of
-  ``sfincs``, ``hurrywave``, ``delft3dfm``, ``xbeach``, or ``beware``.
+  ``sfincs``, ``hurrywave``, ``delft3dfm``, ``xbeach``, ``beware``, or
+  ``dune_ai``.
 - The **region** is taken from the ``<region>`` folder and is used to select
   models in a scenario (see :ref:`Regions and super regions <super_regions>`).
 
@@ -253,7 +254,7 @@ order and uses the first file it finds:
 Model-specific input
 ^^^^^^^^^^^^^^^^^^^^
 
-CoSMoS supports five model types. The required input for each type is described
+CoSMoS supports the following model types. The required input for each type is described
 below.
 
 SFINCS
@@ -371,3 +372,25 @@ The model ``input`` folder must contain:
       0 2 4
       29 163960.98 163961.75 164154.9
       35 163961.98 163962.75 164156.9
+
+DuneAI
+""""""
+
+DuneAI predicts dune erosion volumes from offshore waves and storm surge. It
+requires the private ``cht_dune_ai`` package with its ``run`` extra. From the
+CoSMoS repository root, install the optional dependency only in environments
+that run DuneAI models:
+
+.. code-block:: console
+
+   pip install -e ".[dune-ai]"
+
+Access to the ``Deltares-research/cht_dune_ai`` repository is required. No
+DuneAI dependency is installed for standard CoSMoS runs. The model ``input``
+folder must contain ``dune_ai.inp`` and the files referenced by that input.
+Set ``flow_nested`` and ``wave_nested`` in ``model.toml`` to the parent models
+that provide water levels and waves. When DuneAI uses the ``tide_difference``
+surge method, set ``include_tide_only = true`` on its flow parent.
+
+CoSMoS runs DuneAI in the active CoSMoS environment; no separate executable
+path is required. DuneAI currently supports deterministic, non-cloud runs.

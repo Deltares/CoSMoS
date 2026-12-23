@@ -230,6 +230,12 @@ class Scenario:
                 model = CoSMoS_BEWARE()
                 model.wave = True
                 model.flow = True
+            elif tp.lower() == "dune_ai":
+                from cosmos.dune_ai import CoSMoS_DuneAI
+
+                model = CoSMoS_DuneAI()
+                model.wave = True
+                model.flow = True
 
             # Set model paths
             # Path where model sits in model database

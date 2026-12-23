@@ -233,6 +233,9 @@ class WebViewer:
             cosmos.log("Adding XBeach regimes ...")
             self.make_xb_regimes()
 
+        cosmos.log("Adding DuneAI regimes ...")
+        self.make_dune_ai_regimes()
+
         # TODO add if-statement for run-up layers
         cosmos.log("Adding run-up layers ...")
         self.make_runup_map()
@@ -596,6 +599,73 @@ class WebViewer:
             dct["legend"] = make_legend(type="erosion_regimes")
 
             self.map_variables.append(dct)
+
+    def make_dune_ai_regimes(self) -> None:
+        """Add DuneAI erosion classes to the web viewer."""
+        df_all = pd.DataFrame()
+
+        for model in cosmos.scenario.model:
+            if model.type != "dune_ai":
+                continue
+
+            csv_file = os.path.join(model.cycle_post_path, "dune_ai_erosion.csv")
+            if not os.path.exists(csv_file):
+                continue
+
+            df = pd.read_csv(csv_file)
+            transformer = Transformer.from_crs(model.crs, "WGS 84", always_xy=True)
+            df["lon"], df["lat"] = transformer.transform(df.X, df.Y)
+            df_all = pd.concat([df_all, df], ignore_index=True)
+
+        if df_all.empty:
+            return
+
+        df_all = df_all.sort_values("erosionclass", ascending=True).reset_index(drop=True)
+        features = []
+        for ip, row in df_all.iterrows():
+            lon = float(row["lon"])
+            lat = float(row["lat"])
+            features.append(
+                Feature(
+                    geometry=Point((lon, lat)),
+                    properties={
+                        "LocNr": int(ip),
+                        "Lon": lon,
+                        "Lat": lat,
+                        "erosion_volume": float(row["DEV"]),
+                        "erosionclass": int(row["erosionclass"]),
+                    },
+                )
+            )
+
+        feature_collection = FeatureCollection(features)
+        output_path_regime = os.path.join(self.cycle_path, "dune_ai_regimes")
+        fo.mkdir(output_path_regime)
+        file_name = os.path.join(output_path_regime, "dune_ai_regimes.geojson.js")
+        write_json_js(file_name, feature_collection, "var regimes =")
+
+        dct = {
+            "name": "dune_ai_regimes",
+            "long_name": "Predicted Dune Erosion (AI)",
+            "description": "Predicted erosion volume and class for each transect",
+            "format": "geojson",
+        }
+        try:
+            dct["legend"] = make_legend(type="dune_ai_regimes")
+        except (KeyError, TypeError):
+            dct["legend"] = {
+                "text": "Erosion class",
+                "contours": [
+                    {"text": "0", "color": "#cccccc"},
+                    {"text": "1", "color": "#aaffc3"},
+                    {"text": "2", "color": "#80ffb3"},
+                    {"text": "3", "color": "#ffffaa"},
+                    {"text": "4", "color": "#ffaa80"},
+                    {"text": "5+", "color": "#ff8080"},
+                ],
+            }
+
+        self.map_variables.append(dct)
 
     def make_runup_map(self) -> None:
         """Make runup markers and timeseries for webviewer."""

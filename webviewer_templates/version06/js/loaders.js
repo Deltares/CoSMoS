@@ -23,6 +23,7 @@
 //   extreme_sea_level_and_wave_height...  → window.swl
 //   estimated_total_water_level.geojson.js → window.etwl
 //   ensemble.geojson.js                   → window.track_ens
+//   dune_ai_regimes/dune_ai_regimes.geojson.js → window.regimes
 //   timeseries CSVs                       → window.csv  (and window.csv_obs)
 //
 // `loadScript(url)` injects a non-module <script> tag and resolves once it
